@@ -814,7 +814,7 @@ jobs:
   publish_releases_to_github:
     working_directory: ~/pillarwallet
     docker:
-      - image: cimg/go:1.13
+      - image: cimg/go:1.23
         auth:
           username: $DOCKERHUB_USER
           password: $DOCKERHUB_PASSWORD
@@ -825,7 +825,10 @@ jobs:
       - run:
           name: Install github-release
           command: |
-            go get github.com/github-release/github-release
+            # Pinned: an unpinned install follows the tool's latest source, which
+            # stopped compiling on the old Go image and broke this job.
+            go install github.com/github-release/github-release@v0.11.0
+            github-release --version
       - run:
           name: Set tag and publish releases to GitHub
           command: |
