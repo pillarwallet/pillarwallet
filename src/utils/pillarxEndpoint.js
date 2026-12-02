@@ -102,3 +102,23 @@ export const resolveWebViewBaseUrl = (
   if (isDev) return withScheme;
   return isAllowedWebViewUrl(withScheme) ? withScheme : DEFAULT_WEBVIEW_URL;
 };
+
+/**
+ * Decide whether a bridge message may be handled, given the URL of the
+ * frame that sent it (`event.nativeEvent.url` in the WebView's onMessage).
+ *
+ * The WebView delivers messages from every frame on the page, whatever its
+ * origin, so an embedded third-party iframe could otherwise ask the native
+ * signing bridge for signatures. Production: only frames served from an
+ * allowlisted host are trusted, and a missing sender URL is rejected.
+ *
+ * Development (__DEV__): every sender is trusted, matching the navigation
+ * rules above.
+ */
+export const isTrustedBridgeSender = (
+  senderUrl: ?string,
+  isDev: boolean = typeof __DEV__ !== 'undefined' && __DEV__,
+): boolean => {
+  if (isDev) return true;
+  return isAllowedWebViewUrl(senderUrl);
+};

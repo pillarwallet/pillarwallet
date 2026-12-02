@@ -42,7 +42,7 @@ import {
 } from 'utils/getNotification';
 import { getKeychainDataObject } from 'utils/keychain';
 import { getHomeScreenUrlOverride, PRESET_URLS } from 'utils/homeScreenUrl';
-import { resolveWebViewBaseUrl, isAllowedWebViewUrl } from 'utils/pillarxEndpoint';
+import { resolveWebViewBaseUrl, isAllowedWebViewUrl, isTrustedBridgeSender } from 'utils/pillarxEndpoint';
 
 // Translations
 import t from 'translations/translate';
@@ -291,6 +291,14 @@ function Home() {
   );
 
   const onWebViewMessage = (event) => {
+    // Messages arrive from every frame on the page. Only handle those sent by
+    // a frame on an allowlisted host, so an embedded third-party iframe
+    // cannot use the signing bridge.
+    if (!isTrustedBridgeSender(event?.nativeEvent?.url)) {
+      logBreadcrumb('Home', 'Ignored bridge message from untrusted frame');
+      return;
+    }
+
     const data = JSON.parse(event?.nativeEvent?.data) || null;
 
     /** Top level Authentication Requests */

@@ -324,6 +324,7 @@ Common causes:
 
 - The private key is only exposed when explicitly requested via `{ type: 'pillarXAuthRequest', value: 'pk' }`. Request it only when absolutely necessary.
 - Validate and sanitize inputs before sending them to the bridge.
+- In production builds the app only handles messages sent by a frame served from an allowlisted host (`pillarx.app`, `staging.pillarx.app`, https only). Messages from embedded iframes on other origins are ignored, so send bridge messages from the page itself, not from a third-party iframe.
 - Gate sensitive actions with explicit user consent in the web app as needed.
 
 ### viem References

@@ -3,6 +3,7 @@ import {
   ALLOWED_WEBVIEW_HOSTS,
   extractHost,
   isAllowedWebViewUrl,
+  isTrustedBridgeSender,
   resolveWebViewBaseUrl,
 } from 'utils/pillarxEndpoint';
 
@@ -97,6 +98,38 @@ describe('pillarxEndpoint', () => {
     it('honours any endpoint when isDev', () => {
       expect(resolveWebViewBaseUrl('http://localhost:3000', true)).toBe('http://localhost:3000');
       expect(resolveWebViewBaseUrl('https://my-branch.vercel.app', true)).toBe('https://my-branch.vercel.app');
+    });
+  });
+
+  // The WebView hands the native handler messages from every frame, so the
+  // sender check is what keeps an embedded iframe away from the signing key.
+  describe('isTrustedBridgeSender (production)', () => {
+    it('trusts frames served from an allowlisted host', () => {
+      // iOS reports the frame URL, Android reports the frame origin.
+      expect(isTrustedBridgeSender('https://pillarx.app/?devicePlatform=ios', false)).toBe(true);
+      expect(isTrustedBridgeSender('https://pillarx.app', false)).toBe(true);
+      expect(isTrustedBridgeSender('https://staging.pillarx.app', false)).toBe(true);
+    });
+
+    it('rejects frames from any other origin', () => {
+      expect(isTrustedBridgeSender('https://widget.example.com/embed', false)).toBe(false);
+      expect(isTrustedBridgeSender('https://pillarx.app.evil.com', false)).toBe(false);
+      expect(isTrustedBridgeSender('http://pillarx.app', false)).toBe(false);
+    });
+
+    it('rejects frames without a real origin and missing sender URLs', () => {
+      expect(isTrustedBridgeSender('about:blank', false)).toBe(false);
+      expect(isTrustedBridgeSender('about:srcdoc', false)).toBe(false);
+      expect(isTrustedBridgeSender('data:text/html,<p>x</p>', false)).toBe(false);
+      expect(isTrustedBridgeSender('null', false)).toBe(false);
+      expect(isTrustedBridgeSender('', false)).toBe(false);
+      expect(isTrustedBridgeSender(undefined, false)).toBe(false);
+    });
+  });
+
+  describe('isTrustedBridgeSender (development)', () => {
+    it('trusts any sender when isDev', () => {
+      expect(isTrustedBridgeSender('http://localhost:3000', true)).toBe(true);
     });
   });
 
