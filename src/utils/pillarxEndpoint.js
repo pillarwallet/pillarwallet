@@ -112,6 +112,10 @@ export const resolveWebViewBaseUrl = (
  * signing bridge for signatures. Production: only frames served from an
  * allowlisted host are trusted, and a missing sender URL is rejected.
  *
+ * Limitation: Android WebViews without WEB_MESSAGE_LISTENER support report
+ * the top page's URL for every frame, so frames cannot be told apart there
+ * (see docs/WebViewMessaging.md).
+ *
  * Development (__DEV__): every sender is trusted, matching the navigation
  * rules above.
  */
