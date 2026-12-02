@@ -293,7 +293,9 @@ function Home() {
   const onWebViewMessage = (event) => {
     // Messages arrive from every frame on the page. Only handle those sent by
     // a frame on an allowlisted host, so an embedded third-party iframe
-    // cannot use the signing bridge.
+    // cannot use the signing bridge. Exception: Android WebViews without
+    // WEB_MESSAGE_LISTENER support report the top page's URL for every
+    // frame, so the check cannot tell frames apart there.
     if (!isTrustedBridgeSender(event?.nativeEvent?.url)) {
       logBreadcrumb('Home', 'Ignored bridge message from untrusted frame');
       return;
